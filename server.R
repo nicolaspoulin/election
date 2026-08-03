@@ -17,8 +17,8 @@ function(input, output, session) {
   # variables réactives stockées car utilisées plusieurs fois
   siegesrestant<-reactive({input$sieges})
   QE<-reactive({input$suffrages/input$sieges})
-  voix<-reactive({c(input$Sud,input$UNSA,input$FSU,input$CGT,input$SNALC,input$CFDT,input$SNPTES,input$FO)})
-  nbQE<-reactive({c(input$Sud,input$UNSA,input$FSU,input$CGT,input$SNALC,input$CFDT,input$SNPTES,input$FO)/(input$suffrages/input$sieges)})
+  voix<-reactive({c(input$Sud,input$UNSA,input$FSU,input$CGT,input$SNALC,input$CFDT,input$SNPTES,input$FO,input$ASAMEN,input$CFTC,input$SNCL,input$SNAPEN,input$FEN_UAPE,input$Action_et_democratie,input$SNE,input$SENRES,input$UDAS,input$convergence,input$SPEG,input$STCEducation)})
+  nbQE<-reactive({c(input$Sud,input$UNSA,input$FSU,input$CGT,input$SNALC,input$CFDT,input$SNPTES,input$FO,input$ASAMEN,input$CFTC,input$SNCL,input$SNAPEN,input$FEN_UAPE,input$Action_et_democratie,input$SNE,input$SENRES,input$UDAS,input$convergence,input$SPEG,input$STCEducation)/(input$suffrages/input$sieges)})
   elu1T<-reactive({trunc(nbQE())}) 
   cand1T<-reactive({input$sieges-elu1T()})
   mean1T<-reactive({voix()/(elu1T()+1)})
@@ -28,10 +28,10 @@ function(input, output, session) {
   valeurs_globales <- reactiveValues(sieges_finaux = NULL)  
   
   # rendu
-  output$suff <- renderTable({rbind("Nombre de suffrages (vérification) : ",input$Sud+input$UNSA+input$FSU+input$CGT+input$SNALC+input$CFDT+input$SNPTES+input$FO) },colnames=F)
+  output$suff <- renderTable({rbind("Nombre de suffrages (vérification) : ",input$Sud+input$UNSA+input$FSU+input$CGT+input$SNALC+input$CFDT+input$SNPTES+input$FO+input$ASAMEN+input$CFTC+input$SNCL+input$SNAPEN+input$FEN_UAPE+input$Action_et_democratie+input$SNE+input$SENRES+input$UDAS+input$convergence+input$SPEG+input$STCEducation) },colnames=F)
   output$tQE <- renderTable({rbind("Quotient électoral (QE) : ",QE()) },colnames=F)
   output$table <- renderTable({cbind(Liste=c("Sud éducation","CE UNSA","FSU","CGT","SNALC"
-                                            ,"CFDT","SNPTES","FO"),
+                                            ,"CFDT","SNPTES","FO","ASAMEN","CFTC","SNCL","SNAPEN","FEN-UAPE","Action et democratie","SNE","SENRES","UDAS","les syndicats eiL Convergence","SPEG","STC Education"),
                                     Voix=voix(),
                                     Nombre_de_QE=round(nbQE(),2),
                                     Sieges_1er_tour=elu1T())},
