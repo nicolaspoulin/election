@@ -19,7 +19,7 @@ function(input, output, session) {
   QE<-reactive({input$suffrages/input$sieges})
   voix<-reactive({c(input$Sud,input$UNSA,input$FSU,input$CGT,input$SNALC,input$CFDT,input$SNPTES,input$FO,input$ASAMEN,input$CFTC,input$SNCL,input$SNAPEN,input$FEN_UAPE,input$Action_et_democratie,input$SNE,input$SENRES,input$UDAS,input$convergence,input$SPEG,input$STCEducation)})
   nbQE<-reactive({c(input$Sud,input$UNSA,input$FSU,input$CGT,input$SNALC,input$CFDT,input$SNPTES,input$FO,input$ASAMEN,input$CFTC,input$SNCL,input$SNAPEN,input$FEN_UAPE,input$Action_et_democratie,input$SNE,input$SENRES,input$UDAS,input$convergence,input$SPEG,input$STCEducation)/(input$suffrages/input$sieges)})
-  pourcentage<-reactive({c(input$Sud,input$UNSA,input$FSU,input$CGT,input$SNALC,input$CFDT,input$SNPTES,input$FO,input$ASAMEN,input$CFTC,input$SNCL,input$SNAPEN,input$FEN_UAPE,input$Action_et_democratie,input$SNE,input$SENRES,input$UDAS,input$convergence,input$SPEG,input$STCEducation)/input$suffrages})
+  pourcentage<-reactive({round(c(input$Sud,input$UNSA,input$FSU,input$CGT,input$SNALC,input$CFDT,input$SNPTES,input$FO,input$ASAMEN,input$CFTC,input$SNCL,input$SNAPEN,input$FEN_UAPE,input$Action_et_democratie,input$SNE,input$SENRES,input$UDAS,input$convergence,input$SPEG,input$STCEducation)/input$suffrages*100,2)})
   elu1T<-reactive({trunc(nbQE())}) 
   cand1T<-reactive({input$sieges-elu1T()})
   mean1T<-reactive({voix()/(elu1T()+1)})
@@ -31,7 +31,7 @@ function(input, output, session) {
   # rendu
   output$suff <- renderTable({rbind("Nombre de suffrages (vérification) : ",input$Sud+input$UNSA+input$FSU+input$CGT+input$SNALC+input$CFDT+input$SNPTES+input$FO+input$ASAMEN+input$CFTC+input$SNCL+input$SNAPEN+input$FEN_UAPE+input$Action_et_democratie+input$SNE+input$SENRES+input$UDAS+input$convergence+input$SPEG+input$STCEducation) },colnames=F)
   output$tQE <- renderTable({rbind("Quotient électoral (QE) : ",QE()) },colnames=F)
-  output$table <- renderTable({cbind(Liste=c("Sud éducation","CE UNSA","FSU","CGT","SNALC"
+  output$table <- renderTable({cbind(Liste=c("Sud éducation","SE UNSA","FSU","CGT","SNALC"
                                             ,"CFDT","SNPTES","FO","ASAMEN","CFTC","SNCL",
                                             "SNAPEN","FEN-UAPE","Action et democratie","SNE",
                                             "SENRES","UDAS","les syndicats eiL Convergence",
@@ -80,7 +80,7 @@ function(input, output, session) {
           
       # Création dynamique du rendu du tableau dans le serveur
       output[[id_table]] <- renderTable({
-        cbind(Liste = c("Sud éducation", "CE UNSA", "FSU", "CGT", "SNALC", "CFDT", "SNPTES", "FO"),
+        cbind(Liste = c("Sud éducation", "SE UNSA", "FSU", "CGT", "SNALC", "CFDT", "SNPTES", "FO"),
               moyenne = round(id_mean, 2),
               Siege_attribue = id_siege,
                 Sieges_obtenus = id_totalsiege)
@@ -98,7 +98,7 @@ function(input, output, session) {
   })
   
 
-output$tablef <- renderTable({cbind(Liste=c("Sud éducation","CE UNSA","FSU","CGT","SNALC"
+output$tablef <- renderTable({cbind(Liste=c("Sud éducation","SE UNSA","FSU","CGT","SNALC"
                                            ,"CFDT","SNPTES","FO"),
                                    Voix=voix(),
                                    Pourcentage=pourcentage(),
