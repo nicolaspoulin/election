@@ -28,7 +28,7 @@ fluidPage(
                    value = 100, min = 0, max = 1e6, step = 1),
       numericInput(inputId = "Sud", label = "Voix Sud éducation :",
                    value = 0, min = 0, max = 1e6, step = 1),
-      numericInput(inputId = "UNSA", label = "Voix CE UNSA :",
+      numericInput(inputId = "UNSA", label = "Voix SE UNSA :",
                    value = 0, min = 0, max = 1e6, step = 1),
       numericInput(inputId = "FSU", label = "Voix FSU :",
                    value = 0, min = 0, max = 1e6, step = 1),
