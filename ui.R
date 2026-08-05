@@ -5,7 +5,7 @@ library(shiny)
 # ==========================================
 ui <- fluidPage(
   
-  titlePanel("Comité Social d'Administration (CSA)"),
+  titlePanel("Répartition des sièges"),
   
   sidebarLayout(
     sidebarPanel(
