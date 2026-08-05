@@ -90,7 +90,7 @@ server <- function(input, output, session) {
     vx <- voix()
     
     historique_tables <- list()
-    au_moins_une_egalite <- FALSE # Reste FALSE sauf si une égalité survient au moins une fois
+    au_moins_une_egalite <- FALSE 
     
     if (n > 0) {
       for (i in 1:n) {
@@ -118,8 +118,43 @@ server <- function(input, output, session) {
     return(list(
       historique = historique_tables, 
       sieges_finaux = tot,
-      egalite_globale = au_moins_une_egalite # Transmis à l'UI globale pour "mon message 2"
+      egalite_globale = au_moins_une_egalite 
     ))
+  })
+  
+  # --- STRUCTURE DE DONNÉES DU RÉCAPITULATIF (POUR L'AFFICHAGE ET L'EXPORT) ---
+  donnees_recap <- reactive({
+    req(declencheurs$calculer)
+    res_2t <- calcul_second_tour()
+    
+    pct_formatte <- sprintf("%.2f %%", pourcentage())
+    pct_total_formatte <- sprintf("%.2f %%", 100)
+    
+    voix_entiere <- as.character(as.integer(voix()))
+    sieges_entiers <- as.character(as.integer(res_2t$sieges_finaux))
+    
+    voix_totale_entiere <- as.character(as.integer(sum(voix())))
+    sieges_totaux_entiers <- as.character(as.integer(sum(res_2t$sieges_finaux)))
+    
+    df_recap <- data.frame(
+      Liste = noms_listes(),
+      `Nombre de votes` = voix_entiere,
+      `Pourcentage des voix` = pct_formatte,
+      `Total Sieges obtenus` = sieges_entiers,
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
+    
+    ligne_total <- data.frame(
+      Liste = "TOTAL",
+      `Nombre de votes` = voix_totale_entiere,
+      `Pourcentage des voix` = pct_total_formatte,
+      `Total Sieges obtenus` = sieges_totaux_entiers,
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
+    
+    rbind(df_recap, ligne_total)
   })
   
   # --- GESTION DE L'AFFICHAGE DE LA ZONE DE DROITE ---
@@ -133,12 +168,12 @@ server <- function(input, output, session) {
     
     res_2t <- calcul_second_tour()
     
-    # [MODIFIÉ] Conditionnement de l'affichage de "mon message 2"
+    # Affichage conditionnel de "mon message 2"
     bloc_message_2 <- NULL
     if (res_2t$egalite_globale) {
       bloc_message_2 <- div(
         style = "background-color: #e2e3e5; color: #383d41; padding: 10px; border: 1px solid #d6d8db; border-radius: 4px; margin-bottom: 15px; font-weight: bold; text-align: center;",
-        "Attention, plusieurs sièges ont été attribués à une même étape à cause d'une égalité. Un message explicatif est affiché juste en dessous de l'étape où cela s'est produit"
+        "Attention plusieurs sièges ont été attribués à une même étape à cause d'une égalité. Il est ainis possible que le total de sièges attribués soit plus grand que celui fixé. Voir le message sous le tableau concerné"
       )
     }
     
@@ -153,8 +188,13 @@ server <- function(input, output, session) {
       hr(style = "border-top: 3px double #8c8b8b;"),
       h2("Récapitulatif Final", style = "color: #2c3e50; text-align: center;"),
       
-      # Affichage conditionnel de "mon message 2" (vaut NULL s'il n'y a eu aucune égalité)
+      # Affichage de "mon message 2" si l'égalité globale existe
       bloc_message_2, 
+      
+      # Maintien permanent du bouton d'exportation CSV juste au-dessus du tableau final
+      div(style = "text-align: center; margin-bottom: 15px;",
+          downloadButton(outputId = "exporter_recap_csv", label = "Exporter le Récapitulatif (CSV)", class = "btn-primary")
+      ),
       
       tableOutput(outputId = "table_recap")
     )
@@ -224,38 +264,23 @@ server <- function(input, output, session) {
     do.call(tagList, table_output_list)
   })
   
-  # --- RENDU DU TABLEAU RÉCAPITULATIF ---
+  # --- RENDU DU TABLEAU RÉCAPITULATIF FINAL ---
   output$table_recap <- renderTable({
-    res_2t <- calcul_second_tour()
-    
-    pct_formatte <- sprintf("%.2f %%", pourcentage())
-    pct_total_formatte <- sprintf("%.2f %%", 100)
-    
-    voix_entiere <- as.character(as.integer(voix()))
-    sieges_entiers <- as.character(as.integer(res_2t$sieges_finaux))
-    
-    voix_totale_entiere <- as.character(as.integer(sum(voix())))
-    sieges_totaux_entiers <- as.character(as.integer(sum(res_2t$sieges_finaux)))
-    
-    df_recap <- data.frame(
-      Liste = noms_listes(),
-      `Nombre de votes` = voix_entiere,
-      `Pourcentage des voix` = pct_formatte,
-      `Total Sieges obtenus` = sieges_entiers,
-      check.names = FALSE,
-      stringsAsFactors = FALSE
-    )
-    
-    ligne_total <- data.frame(
-      Liste = "TOTAL",
-      `Nombre de votes` = voix_totale_entiere,
-      `Pourcentage des voix` = pct_total_formatte,
-      `Total Sieges obtenus` = sieges_totaux_entiers,
-      check.names = FALSE,
-      stringsAsFactors = FALSE
-    )
-    
-    rbind(df_recap, ligne_total)
+    donnees_recap()
   }, rownames = FALSE, colnames = TRUE, align = 'c', bordered = TRUE,
   striped = TRUE, hover = TRUE) 
+  
+  # --- GESTION EXCLUSIVEMENT DU BOUTON DE TÉLÉCHARGEMENT CSV ---
+  output$exporter_recap_csv <- downloadHandler(
+    filename = function() {
+      paste0("recapitulatif_elections_", Sys.Date(), ".csv")
+    },
+    content = function(file) {
+      df_export <- donnees_recap()
+      # Suppression cosmétique des espaces/symboles superflus pour une exploitation propre des données
+      df_export$`Pourcentage des voix` <- gsub(" %%", "", df_export$`Pourcentage des voix`)
+      # write.csv2 est idéal pour Excel FR (séparateur point-virgule)
+      write.csv2(df_export, file, row.names = FALSE, fileEncoding = "UTF-8")
+    }
+  )
 }
