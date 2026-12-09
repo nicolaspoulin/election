@@ -12,7 +12,8 @@ ui <- fluidPage(
       sliderInput("sieges",
                   "Nombre de sièges à répartir :",
                   min = 1, max = 20, value = 10),
-      
+      numericInput(inputId = "suffrages", label = "Suffrages exprimés :",
+                   value = 100, min = 0, max = 1e6, step = 1),
       hr(),
       # Étape 1 : Saisie du nombre de listes
       numericInput(inputId = "nb_listes", label = "Indiquez le nombre de listes candidates :",
